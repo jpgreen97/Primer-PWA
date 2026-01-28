@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi PWA de Tarea</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007bff">
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
+        img { max-width: 150px; border-radius: 20%; }
+    </style>
+</head>
+<body>
+    <h1>Primer PWA</h1>
+    <p>PWA de ingenieria de software funcionando, PRUEBA 2.</p>
+    <img src="image.png" alt="Logo de mi App">
+    <div class="checkbox-group">
+        <input type="checkbox" id="terminos" name="terminos" value="acepto">
+        <label for="terminos">Acepto terminos y condiciones de esta universidad</label>
+    </div>
+    <script>
+        // Registro del Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker listo!', reg))
+                    .catch(err => console.error('Error al registrar:', err));
+            });
+        }
+    </script>
+</body>
+</html>
