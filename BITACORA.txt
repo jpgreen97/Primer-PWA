@@ -1,0 +1,96 @@
+Promps Usados:
+
+Suponiendo que quiero hacer una app para chrome, como requerimiento de HTML 5, JavaScript y un Manifiesto como podriamos empezar?
+
+Una vez teniendo el codigo que me mandaste, como puedo comprobarlo? o sea, correrlo para ver como funciona y modificarlo posteriormente.
+
+Como puedo modificar la interfaz? en el json?
+
+Como puedo hacer checkboxes en html5?
+
+Cuando intento abrir el PWA me lo abre en el navegador por defecto (edge) y me muestra una version anterior y no se miran los cambios que he hecho
+
+una duda cada que cambio algo, no se actualiza, debo actualizar el nombre de la cache, porque pasa eso? que deberia revisar?
+
+
+Respuestas Destacables:
+
+const CACHE_NAME = 'v1_cache_tarea';
+const ASSETS_TO_CACHE = [
+  './',
+  './index.html',
+  './manifest.json',
+  './image.png'
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(ASSETS_TO_CACHE))
+      .then(() => self.skipWaiting())
+  );
+});
+
+-Para comprobar que tu PWA funciona correctamente, no basta con abrir el archivo .html en el navegador (haciendo doble clic), ya que los Service Workers requieren un entorno seguro (HTTPS) o un servidor local (localhost) para ejecutarse por motivos de seguridad.
+
+1. Instalar un Servidor Local (Live Server)
+Como estás usando VS Code, la forma más fácil es instalar la extensión Live Server.
+
+2. Ve al icono de extensiones en el menú lateral izquierdo de VS Code.
+
+3. Busca "Live Server" (de Ritwick Dey) e instálala.
+
+4. Una vez instalada, abre tu archivo index.html y haz clic en el botón "Go Live" que aparece en la esquina inferior derecha de la ventana.
+
+5. Se abrirá tu navegador automáticamente en una dirección como http://127.0.0.1:5500.
+
+
+-Sobre tu duda: el archivo manifest.json solo controla la "envoltura" de la aplicación (cómo se ve el icono en el celular, el nombre al instalarse y los colores de la barra de estado), pero no controla lo que ves dentro de la página.
+
+Para modificar la interfaz (lo que el usuario ve y toca), debes trabajar con HTML y CSS.
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys => {
+      return Promise.all(
+        keys.map(key => {
+          if (key !== CACHE_NAME) return caches.delete(key);
+        })
+      );
+    })
+  );
+});
+
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(res => res || fetch(e.request))
+  );
+});
+
+
+-Crear checkboxes en HTML5 es bastante sencillo, pero para que se vean bien en una interfaz moderna (como la que estamos armando), hay un par de detalles clave sobre la estructura y la accesibilidad.
+
+Aquí tienes cómo integrarlos correctamente:
+
+1. La estructura básica
+El elemento principal es el <input type="checkbox">. Siempre es recomendable envolverlo o vincularlo a un <label> para que el usuario pueda hacer clic en el texto y no solo en el cuadrito pequeño.
+
+
+
+-Esto es lo que llamamos el "Dilema del Service Worker". Es el problema más común al aprender PWA.
+
+Pasa porque el Service Worker es como un "portero" muy estricto: la primera vez que entras, guarda todo en la memoria (caché) y, la siguiente vez, te entrega lo que tiene guardado en lugar de ir a buscarlo al servidor, porque su prioridad es la velocidad y el funcionamiento offline.
+
+Mejor Solución de este problema:
+3. Estrategia "Network First" vs "Cache First"
+En el código que te pasé anteriormente, usamos una estrategia de Cache First (primero busca en caché). Para tareas de desarrollo, a veces es mejor usar Network First (primero busca en internet y, si falla, usa la caché).
+
+Si quieres que siempre se vea lo más nuevo, cambia el evento fetch en tu sw.js por este:
+
+JavaScript
+
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    fetch(e.request).catch(() => caches.match(e.request))
+  );
+});
